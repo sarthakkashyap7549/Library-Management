@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.1"
+             xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                 https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd">
+
+    <!--
+        RESOURCE_LOCAL is mandatory for Tomcat.
+        Tomcat does NOT support JTA (Java Transaction API) out of the box.
+        We manage EntityManager and transactions entirely in application code.
+    -->
+    <persistence-unit name="SmartStackLibraryPU" transaction-type="RESOURCE_LOCAL">
+
+        <!-- Hibernate as the JPA provider -->
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Managed entity classes -->
+        <class>com.smartstack.library.model.Book</class>
+
+        <!-- Do NOT use datasource JNDI — use JDBC properties for Tomcat compatibility -->
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+
+            <!-- ===== JDBC Connection ===== -->
+            <property name="jakarta.persistence.jdbc.driver"
+                      value="com.mysql.cj.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:mysql://localhost:3306/library_db?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true"/>
+            <property name="jakarta.persistence.jdbc.user" value="root"/>
+            <property name="jakarta.persistence.jdbc.password" value="password123"/>
+
+            <!-- ===== Hibernate Dialect ===== -->
+            <property name="hibernate.dialect"
+                      value="org.hibernate.dialect.MySQLDialect"/>
+
+            <!-- ===== DDL Auto ===== -->
+            <!--
+                validate : checks schema against entities (recommended for production)
+                update   : updates schema (useful during development)
+                create   : drops and recreates schema on startup
+                none     : does nothing (use schema.sql manually)
+            -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+
+            <!-- ===== Connection Pool (c3p0 built-in with Hibernate) ===== -->
+            <property name="hibernate.connection.pool_size" value="5"/>
+
+            <!-- ===== Logging ===== -->
+            <property name="hibernate.show_sql"   value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.use_sql_comments" value="true"/>
+
+            <!-- ===== JDBC Batch ===== -->
+            <property name="hibernate.jdbc.batch_size" value="25"/>
+
+        </properties>
+    </persistence-unit>
+
+</persistence>
